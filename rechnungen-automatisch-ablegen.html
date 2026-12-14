@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eingangsrechnungen automatisch ablegen mit n8n – Thomas Dirrigl</title>
+<meta name="description" content="Rechnungen aus dem E-Mail-Postfach automatisch erfassen, umbenennen und nach Quartal ablegen: So funktioniert die Rechnungsablage mit n8n – ein Praxisbeispiel für Selbstständige und kleine Firmen.">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+
+<header class="site-header">
+  <nav class="nav">
+    <a href="index.html#top" class="nav-brand">Thomas<span>.</span>Dirrigl</a>
+    <button class="nav-toggle" id="navToggle" aria-label="Menü öffnen" aria-expanded="false">☰</button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html#about">Über mich</a></li>
+      <li><a href="index.html#projects">Projekte</a></li>
+      <li><a href="index.html#contact">Kontakt</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+  <article class="container article">
+    <a href="index.html#projects" class="back-link">← Zurück zu den Projekten</a>
+
+    <div class="section-eyebrow">Praxisbeispiel · n8n · Buchhaltung</div>
+    <h1>Eingangsrechnungen automatisch ablegen mit n8n</h1>
+    <p class="article-lead">Jedes Quartal dasselbe Spiel: Postfach durchsuchen, PDFs herunterladen, umbenennen, in den richtigen Ordner schieben, Beträge abtippen. Ich habe das für mich automatisiert. Hier zeige ich dir, wie so ein Workflow aufgebaut ist und was du dabei beachten solltest.</p>
+
+    <h2>Das Problem: Belege sammeln frisst Zeit</h2>
+    <p>Die meisten Rechnungen kommen heute per E-Mail. Das ist praktisch, aber sie landen verstreut im Postfach: mal als PDF-Anhang, mal in einer Mail mit Download-Link, mal als E-Rechnung im XML-Format. Spätestens vor der Umsatzsteuer-Voranmeldung beginnt dann die Suche.</p>
+    <p>Das Ärgerliche daran ist nicht die einzelne Rechnung, sondern die Summe: Es sind immer dieselben Handgriffe, sie passieren unter Zeitdruck, und genau dann geht ein Beleg verloren oder ein Betrag wird falsch abgetippt.</p>
+
+    <h2>Die Lösung: ein Workflow, der mitliest</h2>
+    <p>Bei mir läuft das heute so: Eingehende Rechnungen werden automatisch aus den E-Mails erfasst, quartalsweise für die Umsatzsteuer-Voranmeldung abgelegt, und die Werte landen je Quartal in einer Excel-Tabelle. Gebaut ist das mit <strong>n8n</strong>, einem Werkzeug, mit dem man Abläufe zwischen verschiedenen Programmen verbinden kann, ohne für jeden Schritt eigene Software zu schreiben.</p>
+    <p>Ein solcher Workflow besteht im Kern aus fünf Schritten:</p>
+
+    <ol class="article-steps">
+      <li>
+        <h3>Postfach überwachen</h3>
+        <p>n8n prüft in regelmäßigen Abständen das E-Mail-Postfach (oder einen eigenen Ordner bzw. eine eigene Adresse nur für Rechnungen) auf neue Nachrichten.</p>
+      </li>
+      <li>
+        <h3>Rechnungen erkennen</h3>
+        <p>Nicht jede Mail mit Anhang ist eine Rechnung. Der Workflow filtert deshalb: nach Absendern, nach Stichworten im Betreff, nach Dateityp. Bei unklaren Fällen kann eine KI entscheiden, ob es sich um eine Rechnung handelt.</p>
+      </li>
+      <li>
+        <h3>Daten auslesen</h3>
+        <p>Aus jeder Rechnung werden die wichtigen Angaben gezogen: Rechnungsdatum, Lieferant, Rechnungsnummer, Netto, Umsatzsteuer und Brutto. Bei klassischen PDFs übernimmt das eine Texterkennung oder eine KI. Bei E-Rechnungen (dazu gleich mehr) stehen die Daten schon maschinenlesbar in der Datei.</p>
+      </li>
+      <li>
+        <h3>Umbenennen und nach Quartal ablegen</h3>
+        <p>Die Datei bekommt einen einheitlichen Namen, zum Beispiel <code>2026-02-14_Lieferant_119,00.pdf</code>, und wandert automatisch in den Ordner des passenden Quartals. Wer später etwas sucht, findet es sofort.</p>
+      </li>
+      <li>
+        <h3>In eine Tabelle eintragen</h3>
+        <p>Die ausgelesenen Werte werden als neue Zeile in eine Tabelle geschrieben. Am Quartalsende stehen die Summen für die Umsatzsteuer-Voranmeldung bereit, ohne dass ich einen einzigen Betrag abtippen musste.</p>
+      </li>
+    </ol>
+
+    <h2>Was bei mir (noch) von Hand bleibt</h2>
+    <p>Ganz ehrlich: Den letzten Schritt, die Übertragung der Werte nach Elster, mache ich noch selbst. Das ist mein nächstes Ausbauziel. Aber auch so spart der Workflow den größten und nervigsten Teil der Arbeit.</p>
+    <p>Und das ist ein Punkt, der mir wichtig ist: <strong>Man muss nicht alles automatisieren, damit es sich lohnt.</strong> Oft bringen die ersten 80 % den größten Nutzen, und den Rest erledigt man weiter mit einem kurzen Blick von Hand.</p>
+
+    <h2>Die E-Rechnung macht es leichter</h2>
+    <p>Seit dem 1. Januar 2025 müssen Unternehmen in Deutschland E-Rechnungen empfangen können, also Rechnungen in einem strukturierten Format wie XRechnung oder ZUGFeRD. Für die Automatisierung ist das ein Vorteil: Die Daten müssen nicht mehr aus einem PDF „herausgelesen“ werden, sie stecken bereits sauber in der Datei. Ein Workflow kann sie direkt übernehmen, das ist schneller und zuverlässiger.</p>
+
+    <h2>Worauf du achten solltest</h2>
+    <ul>
+      <li><strong>Kontrolle einbauen:</strong> Gerade am Anfang lohnt sich ein kurzer Blick auf die Tabelle. Unsichere Fälle kann der Workflow markieren oder dir per Mail melden, statt sie stillschweigend abzulegen.</li>
+      <li><strong>Originale aufbewahren:</strong> Rechnungen unterliegen gesetzlichen Aufbewahrungspflichten. Der Workflow sollte die Originaldatei unverändert speichern und nur eine Kopie umbenennen bzw. die Daten auslesen. Wie die Ablage bei dir genau aussehen muss, stimmst du am besten mit deinem Steuerberater ab.</li>
+      <li><strong>Datenschutz:</strong> Rechnungen enthalten Geschäftsdaten. n8n lässt sich auf einem eigenen Server betreiben, so wie ich es mache. Dann laufen die Daten nicht über einen fremden Automatisierungsdienst.</li>
+    </ul>
+
+    <h2>Für wen lohnt sich das?</h2>
+    <p>Eine einfache Faustregel: Wenn du jeden Monat mehr als eine Handvoll Rechnungen per E-Mail bekommst und vor der Umsatzsteuer-Voranmeldung regelmäßig Zeit mit dem Zusammensuchen verbringst, lohnt sich ein Blick darauf. Das gilt für Selbstständige genauso wie für kleine Firmen. Gerade dort macht oft eine Person alles selbst, und jede gesparte Stunde zählt.</p>
+
+    <div class="leadmagnet-box article-cta">
+      <div class="leadmagnet-text">
+        <div class="section-eyebrow">Kostenlose Checkliste</div>
+        <h2>5 Abläufe, die du mit n8n automatisieren kannst</h2>
+        <p>Die Rechnungsablage ist nur einer davon. In der Checkliste findest du vier weitere Abläufe, mit Beispielen aus meinen eigenen Projekten.</p>
+      </div>
+      <div class="leadmagnet-action">
+        <a href="https://go.thomasdirrigl.de/n8n-checkliste" class="btn btn-primary" target="_blank" rel="noopener">Checkliste kostenlos anfordern</a>
+        <span class="leadmagnet-note">Per E-Mail · jederzeit abbestellbar</span>
+      </div>
+    </div>
+
+    <p class="article-contact">Du möchtest direkt über deinen eigenen Ablauf sprechen? <a href="https://calcom.thomasdirrigl.de/thomas/thomas-erstgesprach" target="_blank" rel="noopener">Buch dir ein kostenloses Erstgespräch per Zoom</a> – oder schreib mir über das <a href="index.html#contact">Kontaktformular</a>.</p>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p class="footer-copy">&copy; 2026 Thomas Dirrigl</p>
+    <ul class="footer-links">
+      <li><a href="impressum.html">Impressum</a></li>
+      <li><a href="datenschutz.html">Datenschutz</a></li>
+    </ul>
+  </div>
+</footer>
+
+<div class="cookie-banner" id="cookieBanner">
+  <div class="cookie-banner-inner">
+    <p>Diese Website nutzt Cookies und Google Analytics, um die Nutzung der Seite zu analysieren. Weitere Infos in der <a href="datenschutz.html">Datenschutzerklärung</a>.</p>
+    <div class="cookie-actions">
+      <button class="btn btn-secondary" id="cookieDecline">Ablehnen</button>
+      <button class="btn btn-primary" id="cookieAccept">Akzeptieren</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/main.js?v=2"></script>
+</body>
+</html>
